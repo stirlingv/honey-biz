@@ -103,5 +103,10 @@ class DynamicPageSmokeTests(TestCase):
     def test_missing_product_returns_404(self):
         self.assertEqual(self.client.get(reverse("product_detail", args=[999999])).status_code, 404)
 
-    def test_order_status_renders(self):
-        self.assertEqual(self.client.get(reverse("order_status", args=[self.order.pk])).status_code, 200)
+    def test_order_details_are_not_public_by_order_number(self):
+        # Order numbers count up, so a page keyed only by order number would let
+        # anyone read every customer's name, address, email and phone. No such
+        # page may exist.
+        resp = self.client.get(f"/order/{self.order.pk}/status/")
+        self.assertEqual(resp.status_code, 404)
+        self.assertNotContains(resp, self.order.email, status_code=404)

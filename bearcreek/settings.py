@@ -156,15 +156,31 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
-# WhiteNoise for serving static files in production
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# Django 5.1+ ignores the old STATICFILES_STORAGE / DEFAULT_FILE_STORAGE
+# settings, so storage backends are configured through STORAGES (built below,
+# after the media settings).
+#
+# Static: WhiteNoise's compressed, hashed-filename storage in production, so
+# browsers can cache files long-term. The test suite runs without
+# `collectstatic`, so it uses plain storage (a manifest lookup would fail there).
+STATIC_STORAGE_BACKEND = (
+    'django.contrib.staticfiles.storage.StaticFilesStorage'
+    if TESTING
+    else 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+)
 
 # =============================================================================
 # Media Files (User uploaded files - Product images, etc.)
 # =============================================================================
 
-# Use S3 in production, local storage in development
-if os.getenv('USE_S3', 'False').lower() == 'true':
+# Use S3 in production, local storage in development. S3 is only switched on
+# when a bucket name is set, so a missing AWS_STORAGE_BUCKET_NAME can't produce
+# broken "https://None.s3.amazonaws.com/" image links.
+USE_S3 = (
+    os.getenv('USE_S3', 'False').lower() == 'true'
+    and bool(os.getenv('AWS_STORAGE_BUCKET_NAME'))
+)
+if USE_S3:
     # AWS S3 Settings for Production
     AWS_ACCESS_KEY_ID = os.getenv('AWS_ACCESS_KEY_ID')
     AWS_SECRET_ACCESS_KEY = os.getenv('AWS_SECRET_ACCESS_KEY')
@@ -180,12 +196,18 @@ if os.getenv('USE_S3', 'False').lower() == 'true':
     AWS_QUERYSTRING_AUTH = False  # Public URLs (no signed URLs)
 
     # Use S3 for media files
-    DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
+    DEFAULT_STORAGE_BACKEND = 'storages.backends.s3boto3.S3Boto3Storage'
     MEDIA_URL = f'https://{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com/'
 else:
     # Local storage for development
+    DEFAULT_STORAGE_BACKEND = 'django.core.files.storage.FileSystemStorage'
     MEDIA_URL = 'media/'
     MEDIA_ROOT = BASE_DIR / 'media'
+
+STORAGES = {
+    'default': {'BACKEND': DEFAULT_STORAGE_BACKEND},
+    'staticfiles': {'BACKEND': STATIC_STORAGE_BACKEND},
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/6.0/ref/settings/#default-auto-field
