@@ -13,6 +13,21 @@ free product rich results (price + availability shown in search). The advertised
 price includes any active promo discount (display-only; the QuickBooks invoice
 stays the financial source of truth).
 
+## One canonical address
+
+`shop/middleware.py::CanonicalHostMiddleware` permanently redirects page views
+(GET/HEAD only) on any host other than `settings.CANONICAL_HOST` — the Render
+`*.onrender.com` address and `www.` — to `https://bcapiaries.com`, so search
+engines index one copy of the site. `/slack/` paths and POSTs are never
+redirected. Every page also carries `<link rel="canonical">`, and `og:url` and
+the business structured data use the same origin (`site_urls` context
+processor). `CANONICAL_HOST` defaults to `bcapiaries.com` when `DEBUG` is off
+and is empty (feature off) in development and tests; set the env var to change
+or disable it.
+
+The business structured data and footer name **Havana, FL 32333**, matching the
+town on the Google Business Profile. Keep the two in step if either changes.
+
 ## Google Merchant Center feed
 
 `/feed.xml` (`shop/views.py::product_feed`) is an RSS 2.0 + `g:` namespace feed

@@ -43,6 +43,14 @@ if DEBUG:
 else:
     ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
+# The one public address for the site. Page views on any other host (the Render
+# address, www.) are redirected here so search engines see a single copy, and
+# canonical/og:url tags and structured data use it. Empty turns both off, which
+# is the default in development and tests.
+CANONICAL_HOST = os.getenv(
+    'CANONICAL_HOST', '' if (DEBUG or TESTING) else 'bcapiaries.com'
+).strip().lower()
+
 # CSRF trusted origins for Render deployment
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
@@ -67,6 +75,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'shop.middleware.CanonicalHostMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -91,6 +100,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.media',
                 'shop.context_processors.promo_banner',
+                'shop.context_processors.site_urls',
             ],
         },
     },

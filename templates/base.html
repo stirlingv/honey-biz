@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Bear Creek Apiaries & Honey LLC{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}Bear Creek Apiaries & Honey LLC - Local honey, bee nucs, pollination, and bee removal in Tallahassee, FL.{% endblock %}">
+    <link rel="canonical" href="{{ canonical_url }}">
     {% load static %}
 
     <!-- Favicons -->
@@ -16,10 +17,10 @@
 
     <!-- Open Graph / Social Media Sharing -->
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+    <meta property="og:url" content="{{ canonical_url }}">
     <meta property="og:title" content="{% block og_title %}Bear Creek Apiaries & Honey LLC{% endblock %}">
     <meta property="og:description" content="{% block og_description %}Local honey, bee nucs, pollination, and bee removal in Tallahassee, FL.{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/live_photos/hero-honey-stand.jpg' %}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{{ site_origin }}{% static 'images/live_photos/hero-honey-stand.jpg' %}{% endblock %}">
 
     <script type="application/ld+json">
     {
@@ -27,21 +28,30 @@
       "@graph": [
         {
           "@type": ["LocalBusiness", "Farm"],
-          "@id": "{{ request.scheme }}://{{ request.get_host }}/#business",
+          "@id": "{{ site_origin }}/#business",
           "name": "Bear Creek Apiaries & Honey LLC",
-          "url": "{{ request.scheme }}://{{ request.get_host }}",
-          "image": "{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}",
+          "url": "{{ site_origin }}",
+          "image": "{{ site_origin }}{% static 'images/logo.png' %}",
           "email": "info@bcapiaries.com",
           "address": {
             "@type": "PostalAddress",
-            "addressLocality": "Tallahassee",
+            "addressLocality": "Havana",
             "addressRegion": "FL",
+            "postalCode": "32333",
             "addressCountry": "US"
           },
           "areaServed": [
             {
               "@type": "City",
               "name": "Tallahassee"
+            },
+            {
+              "@type": "City",
+              "name": "Havana"
+            },
+            {
+              "@type": "City",
+              "name": "Thomasville"
             }
           ],
           "keywords": "local honey, raw honey, bee nucs, pollination services, bee removal, Tallahassee FL"
@@ -51,7 +61,7 @@
           "name": "Honeybee Pollination Services",
           "serviceType": "Pollination",
           "provider": {
-            "@id": "{{ request.scheme }}://{{ request.get_host }}/#business"
+            "@id": "{{ site_origin }}/#business"
           },
           "areaServed": {
             "@type": "City",
@@ -64,7 +74,7 @@
           "name": "Humane Bee Removal and Relocation",
           "serviceType": "Bee Removal",
           "provider": {
-            "@id": "{{ request.scheme }}://{{ request.get_host }}/#business"
+            "@id": "{{ site_origin }}/#business"
           },
           "areaServed": {
             "@type": "City",
@@ -138,7 +148,7 @@
                 <div class="footer-section">
                     <img src="{% static 'images/logo.png' %}" alt="Bear Creek Apiaries & Honey LLC" class="footer-logo">
                     <h3>Bear Creek Apiaries & Honey LLC</h3>
-                    <p>Locally owned and operated</p>
+                    <p>Locally owned and operated in Havana, FL</p>
                     <p>Providing pure, natural honey from our hives to your home</p>
                 </div>
                 <div class="footer-section">
