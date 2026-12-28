@@ -333,16 +333,6 @@ def bee_removal_success(request):
 
 
 # =============================================================================
-# Order status
-# =============================================================================
-
-def order_status(request, order_id):
-    """View order status"""
-    order = get_object_or_404(Order, pk=order_id)
-    return render(request, 'shop/order_status.html', {'order': order})
-
-
-# =============================================================================
 # Callback Request
 # =============================================================================
 

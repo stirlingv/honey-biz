@@ -25,9 +25,6 @@ urlpatterns = [
     path('callback/', views.callback_request, name='callback_request'),
     path('callback/success/', views.callback_success, name='callback_success'),
 
-    # Order status
-    path('order/<int:order_id>/status/', views.order_status, name='order_status'),
-
     # Slack inbound events (reaction-driven status updates)
     path('slack/events/', views.slack_events_endpoint, name='slack_events'),
 
