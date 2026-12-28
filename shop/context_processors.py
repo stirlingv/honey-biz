@@ -32,3 +32,22 @@ def promo_banner(request):
         'promo_active': promo_is_active(),
         'promo_discount': promo_discount_per_jar(),
     }
+
+
+def site_urls(request):
+    """The site's public origin and this page's canonical URL.
+
+    Uses ``CANONICAL_HOST`` when it is set, so the canonical tag, og:url and
+    structured data always name bcapiaries.com even if the page was reached on
+    another host. The query string is left off on purpose: filtered or tracked
+    variants of a page are the same page to search engines.
+    """
+    canonical = getattr(settings, 'CANONICAL_HOST', '')
+    if canonical:
+        origin = f'https://{canonical}'
+    else:
+        origin = f'{request.scheme}://{request.get_host()}'
+    return {
+        'site_origin': origin,
+        'canonical_url': f'{origin}{request.path}',
+    }
