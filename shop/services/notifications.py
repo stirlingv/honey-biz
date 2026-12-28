@@ -326,6 +326,31 @@ def notify_new_callback_request(callback):
     )
 
 
+def notify_new_newsletter_subscriber(subscriber, resubscribed=False):
+    """Short Slack note when someone joins the email list from the site.
+
+    Not linked to a record, so reactions on it change nothing. Order-form
+    opt-ins don't post (the order alert already went out); they show in the
+    admin under Newsletter Subscribers.
+    """
+    from shop.models import NewsletterSubscriber
+
+    active = NewsletterSubscriber.objects.filter(unsubscribed_at__isnull=True).count()
+    name = f" ({slack_escape(subscriber.first_name)})" if subscriber.first_name else ""
+    verb = "rejoined" if resubscribed else "joined"
+    post_message(
+        f"📬 *Newsletter signup:* {slack_escape(subscriber.email)}{name} {verb} the email list "
+        f"from the {slack_escape(subscriber.get_source_display().lower())}. "
+        f"{active} on the list now."
+    )
+
+
+def slack_escape(text):
+    """Escape the three characters Slack treats as markup (&, <, >), so text a
+    visitor typed can't become an @channel ping or a disguised link."""
+    return (text or '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+
+
 # =============================================================================
 # Internal helpers
 # =============================================================================

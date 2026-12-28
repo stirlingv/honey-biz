@@ -470,3 +470,43 @@ class SlackMessage(models.Model):
             ts=ts,
             defaults={'content_type': ct, 'object_id': obj.pk, 'text': text},
         )[0]
+
+
+class NewsletterSubscriber(models.Model):
+    """Someone who asked for the family's email newsletter.
+
+    The site only collects the list; the emails themselves go out from a
+    mailing service (see ``docs/newsletter.md``). Unsubscribing keeps the row
+    with ``unsubscribed_at`` set, so an export never re-adds that person.
+    """
+    SOURCE_CHOICES = [
+        ('footer', 'Signup box (every page)'),
+        ('page', 'Newsletter page'),
+        ('order', 'Order form checkbox'),
+    ]
+
+    email = models.EmailField(unique=True)
+    first_name = models.CharField(max_length=100, blank=True)
+    source = models.CharField(
+        max_length=20,
+        choices=SOURCE_CHOICES,
+        default='footer',
+        help_text="Where on the site they signed up",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    unsubscribed_at = models.DateTimeField(
+        blank=True, null=True,
+        help_text="Set when they unsubscribe; leave them out of every send",
+    )
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Newsletter Subscriber'
+        verbose_name_plural = 'Newsletter Subscribers'
+
+    def __str__(self):
+        return self.email
+
+    @property
+    def is_active(self):
+        return self.unsubscribed_at is None

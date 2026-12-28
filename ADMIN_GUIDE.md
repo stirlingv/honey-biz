@@ -221,6 +221,22 @@ The colored badge shows what they want to discuss:
 
 ---
 
+## 📬 Newsletter Email List
+
+People can join the email list from the box at the bottom of every page, the
+**Newsletter** page (bcapiaries.com/newsletter/), or a checkbox on the order form.
+New signups from the box or page show up in Slack.
+
+- **See the list:** Admin → **Newsletter Subscribers**. Use the **Status** filter
+  to see who is subscribed or unsubscribed.
+- **Get the list for a mailing:** tick the box at the top to select everyone,
+  choose **"Export subscribed to CSV"**, press **Go**, then import the file into
+  the email service you send from. People who unsubscribed are left out.
+- **Someone asks to be removed:** find them, tick them, choose **"Mark selected
+  as unsubscribed"**, press **Go**.
+
+---
+
 ## 📦 Managing Products (Inventory)
 
 ### Viewing Products

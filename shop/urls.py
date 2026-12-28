@@ -25,6 +25,11 @@ urlpatterns = [
     path('callback/', views.callback_request, name='callback_request'),
     path('callback/success/', views.callback_success, name='callback_success'),
 
+    # Newsletter
+    path('newsletter/', views.newsletter_signup, name='newsletter_signup'),
+    path('newsletter/thanks/', views.newsletter_thanks, name='newsletter_thanks'),
+    path('newsletter/unsubscribe/<str:token>/', views.newsletter_unsubscribe, name='newsletter_unsubscribe'),
+
     # Slack inbound events (reaction-driven status updates)
     path('slack/events/', views.slack_events_endpoint, name='slack_events'),
 

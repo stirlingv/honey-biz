@@ -111,6 +111,14 @@ class OrderForm(AntiSpamMixin, ContactValidationMixin, forms.ModelForm):
     # for local pickup we don't collect them.
     ADDRESS_FIELDS = ('address', 'city', 'state', 'zip_code')
 
+    # Not stored on the Order: a checked box adds the customer's email to the
+    # newsletter list (shop/services/newsletter.py). Unchecked by default.
+    newsletter_opt_in = forms.BooleanField(
+        required=False,
+        label='Email me about new gift jars, seasonal specials and honey recipes',
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+    )
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Only offer products that are currently for sale; this stays in sync as
@@ -277,3 +285,36 @@ class CallbackRequestForm(AntiSpamMixin, ContactValidationMixin, forms.ModelForm
             'best_time': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g., Mornings, After 5pm, Weekends'}),
             'message': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Any details you\'d like to share (optional)'}),
         }
+
+
+class NewsletterSignupForm(AntiSpamMixin, forms.Form):
+    """Email list signup: the box on every page and the /newsletter/ page.
+
+    ``source`` is a hidden field saying which of the two it came from; anything
+    unexpected is treated as the newsletter page.
+    """
+    SOURCES = ('footer', 'page')
+
+    email = forms.EmailField(
+        label='Email',
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control', 'placeholder': 'your.email@example.com',
+            'autocomplete': 'email',
+        }),
+    )
+    first_name = forms.CharField(
+        label='First name (optional)',
+        required=False,
+        max_length=100,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control', 'placeholder': 'First name', 'autocomplete': 'given-name',
+        }),
+    )
+    source = forms.CharField(required=False, widget=forms.HiddenInput())
+
+    def clean_email(self):
+        return self.cleaned_data.get('email', '').strip().lower()
+
+    def clean_source(self):
+        source = self.cleaned_data.get('source')
+        return source if source in self.SOURCES else 'page'

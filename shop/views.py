@@ -14,6 +14,7 @@ from .forms import (
     MAX_SELF_SERVE_QUANTITY,
     BeeRemovalRequestForm,
     CallbackRequestForm,
+    NewsletterSignupForm,
     NukeRequestForm,
     OrderForm,
     PollinationRequestForm,
@@ -24,7 +25,7 @@ from .models import (
     Order,
     Product,
 )
-from .services import slack_events
+from .services import newsletter, slack_events
 from .services.notifications import (
     notify_new_bee_removal,
     notify_new_callback_request,
@@ -198,6 +199,8 @@ def order_honey(request):
             # business (Slack -> manual QuickBooks invoice), and confirm.
             order = form.save()
             notify_new_order(order)
+            if form.cleaned_data.get('newsletter_opt_in'):
+                _subscribe_from_order(order)
             request.session['completed_order_id'] = order.id
             return redirect('order_success')
         selected_product = _lookup_product(request.POST.get('product'))
@@ -231,6 +234,19 @@ def order_honey(request):
         'promo_discount_per_jar': float(promo_discount_per_jar()),
         'google_maps_api_key': settings.GOOGLE_MAPS_API_KEY,
     })
+
+
+def _subscribe_from_order(order):
+    """Add an ordering customer who ticked the newsletter box to the list.
+
+    The order is already saved and the family notified, so a problem here is
+    logged rather than shown: the customer must still reach the confirmation
+    page (an error would invite a duplicate order).
+    """
+    try:
+        newsletter.subscribe(order.email, order.first_name, source='order', notify=False)
+    except Exception:
+        logger.exception("Newsletter opt-in failed for order #%s", order.pk)
 
 
 def order_success(request):
@@ -406,3 +422,44 @@ def product_feed(request):
         {'items': items, 'site_url': base_url.rstrip('/')},
         content_type='application/xml',
     )
+
+
+# =============================================================================
+# Newsletter signup
+# =============================================================================
+
+def newsletter_signup(request):
+    """The /newsletter/ page, and where the signup box on every page posts."""
+    if request.method == 'POST':
+        form = NewsletterSignupForm(request.POST)
+        if form.is_valid():
+            # Same thank-you whether or not the address was already on the
+            # list, so the form can't be used to check who is subscribed.
+            newsletter.subscribe(
+                form.cleaned_data['email'],
+                form.cleaned_data.get('first_name', ''),
+                source=form.cleaned_data['source'],
+            )
+            return redirect('newsletter_thanks')
+    else:
+        form = NewsletterSignupForm(initial={'source': 'page'})
+    return render(request, 'shop/newsletter.html', {'form': form})
+
+
+def newsletter_thanks(request):
+    return render(request, 'shop/newsletter_thanks.html')
+
+
+def newsletter_unsubscribe(request, token):
+    """Unsubscribe link for newsletters. GET only asks to confirm (mail
+    scanners open links on their own); the button POSTs."""
+    email = newsletter.email_from_token(token)
+    done = False
+    if email and request.method == 'POST':
+        newsletter.unsubscribe(email)
+        done = True
+    return render(request, 'shop/newsletter_unsubscribe.html', {
+        'email': email,
+        'valid': email is not None,
+        'done': done,
+    })

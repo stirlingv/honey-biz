@@ -132,6 +132,9 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% load newsletter_tags %}
+    {% block newsletter_band %}{% newsletter_signup %}{% endblock %}
+
     <footer>
         <div class="container">
             <div class="footer-content">
