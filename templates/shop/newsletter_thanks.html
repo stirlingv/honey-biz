@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}You're on the list - Bear Creek Apiaries & Honey LLC{% endblock %}
+
+{% block newsletter_band %}{% endblock %}
+
+{% block content %}
+<section class="success-section" style="padding: 4rem 0; text-align: center;">
+    <div class="container">
+        <div style="max-width: 600px; margin: 0 auto; background: #fff; padding: 3rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">🍯</div>
+            <h1 style="color: #4caf50; margin-bottom: 1rem;">You're on the list!</h1>
+            <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">
+                Thanks for signing up. Watch for our next letter with new gift jars, seasonal specials and a honey recipe.
+            </p>
+            <a href="{% url 'products' %}" class="btn" style="padding: 1rem 2rem;">Shop our honey</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

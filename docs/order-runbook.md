@@ -59,6 +59,11 @@ status).
   dropdown of in-stock products.
 - Quantity is capped at `MAX_SELF_SERVE_QUANTITY` (24). Larger orders are
   rejected with a pointer to the callback flow for bulk pricing.
+- An optional, unchecked "Email me about new gift jars…" box
+  (`OrderForm.newsletter_opt_in`) adds the customer to the newsletter list after
+  the order is saved and the family is notified. It is not stored on the order,
+  posts nothing extra to Slack, and a failure there is logged without affecting
+  the order. See `docs/newsletter.md`.
 
 ### 2. Fulfillment: pickup vs. delivery (`Order.fulfillment`)
 - The form asks **"How would you like to get it?"** — `delivery` (default) or
@@ -142,7 +147,7 @@ stamps `reminder_sent_at` so it doesn't repeat. Intended to run on a schedule.
 
 ## Spam protection (all public submission forms)
 
-Every public form — orders, callbacks, nuc/pollination/bee-removal requests —
+Every public form — orders, callbacks, nuc/pollination/bee-removal requests, newsletter signup —
 mixes in `AntiSpamMixin` (`shop/forms.py`) to keep scripted spam out of Slack.
 Two low-friction, no-CAPTCHA traps, both invisible to real visitors:
 

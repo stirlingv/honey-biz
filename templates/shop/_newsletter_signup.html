@@ -1,0 +1,33 @@
+{% comment %}
+Email list signup band shown above the footer on every page (rendered by
+{% newsletter_signup %} in shop/templatetags/newsletter_tags.py). Posts to the
+/newsletter/ page, which shows any error. Styles live here so the band is
+self-contained.
+{% endcomment %}
+<section class="newsletter-band" aria-labelledby="newsletter-band-title">
+    <style>
+        .newsletter-band { background: var(--cream-50, #fffaf2); border-top: 1px solid #f1e2c4; padding: 2.25rem 0; }
+        .newsletter-band__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; max-width: 960px; margin: 0 auto; }
+        .newsletter-band__text h2 { margin: 0 0 0.25rem; font-size: 1.35rem; color: var(--honey-900, #5b3b00); }
+        .newsletter-band__text p { margin: 0; color: var(--ink-700, #3f3a33); }
+        .newsletter-band__form { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 1 1 320px; max-width: 460px; position: relative; }
+        .newsletter-band__form .form-control { flex: 1 1 220px; min-width: 0; }
+        .newsletter-band__form .btn { white-space: nowrap; }
+        .newsletter-band__fine { flex-basis: 100%; margin: 0; font-size: 0.85rem; color: var(--ink-500, #6b6258); }
+    </style>
+    <div class="container newsletter-band__inner">
+        <div class="newsletter-band__text">
+            <h2 id="newsletter-band-title">Get the Bear Creek honey letter</h2>
+            <p>New gift jar designs, seasonal specials and a honey recipe, about once a month.</p>
+        </div>
+        <form method="post" action="{% url 'newsletter_signup' %}" class="newsletter-band__form">
+            {% csrf_token %}
+            {% include 'shop/_anti_spam_fields.html' %}
+            {{ form.source }}
+            <label for="newsletter-band-email" style="position:absolute; left:-9999px;">Email</label>
+            <input type="email" name="email" id="newsletter-band-email" class="form-control" placeholder="your.email@example.com" autocomplete="email" required>
+            <button type="submit" class="btn">Sign up</button>
+            <p class="newsletter-band__fine">No spam. Unsubscribe anytime. <a href="{% url 'privacy_policy' %}">Privacy</a></p>
+        </form>
+    </div>
+</section>

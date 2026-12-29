@@ -294,6 +294,16 @@ async function initAddressAutocomplete() {
                     {% endif %}
                 </div>
 
+                <div class="form-group" style="margin-top: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        {{ form.newsletter_opt_in }}
+                        <label for="{{ form.newsletter_opt_in.id_for_label }}" style="margin: 0; font-weight: normal; cursor: pointer;">
+                            🍯 {{ form.newsletter_opt_in.label }}
+                        </label>
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 0.25rem;">About once a month. Unsubscribe anytime.</small>
+                </div>
+
                 <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Submit Order</button>
                 <a href="{% url 'products' %}" style="display: block; text-align: center; margin-top: 1.25rem; color: #8a6d3b; text-decoration: underline;">&larr; Back to products</a>
             </form>

@@ -1,7 +1,9 @@
+import csv
 from datetime import timedelta
 from urllib.parse import quote
 
 from django.contrib import admin, messages
+from django.http import HttpResponse
 from django.shortcuts import redirect
 from django.urls import path
 from django.utils import timezone
@@ -10,6 +12,7 @@ from django.utils.html import format_html
 from .models import (
     BeeRemovalRequest,
     CallbackRequest,
+    NewsletterSubscriber,
     NukeRequest,
     Order,
     PollinationRequest,
@@ -401,3 +404,59 @@ class CallbackRequestAdmin(admin.ModelAdmin):
             'classes': ('collapse',),
         }),
     )
+
+
+class SubscriptionStatusFilter(admin.SimpleListFilter):
+    title = "Status"
+    parameter_name = "status"
+
+    def lookups(self, request, model_admin):
+        return [("subscribed", "Subscribed"), ("unsubscribed", "Unsubscribed")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "subscribed":
+            return queryset.filter(unsubscribed_at__isnull=True)
+        if self.value() == "unsubscribed":
+            return queryset.filter(unsubscribed_at__isnull=False)
+        return queryset
+
+
+def _csv_safe(value):
+    """Keep a spreadsheet from running visitor-typed text as a formula."""
+    value = value or ""
+    return "'" + value if value[:1] in ("=", "+", "-", "@") else value
+
+
+@admin.register(NewsletterSubscriber)
+class NewsletterSubscriberAdmin(admin.ModelAdmin):
+    """The email list. Use "Export subscribed to CSV" to import it into the
+    mailing service that sends the newsletter (see docs/newsletter.md)."""
+    list_display = ['email', 'first_name', 'source', 'subscribed', 'created_at', 'unsubscribed_at']
+    list_filter = [SubscriptionStatusFilter, 'source', 'created_at']
+    search_fields = ['email', 'first_name']
+    readonly_fields = ['created_at']
+    actions = ['export_csv', 'mark_unsubscribed']
+
+    @admin.display(boolean=True, description="Subscribed")
+    def subscribed(self, obj):
+        return obj.is_active
+
+    @admin.action(description="Export subscribed to CSV (skips anyone unsubscribed)")
+    def export_csv(self, request, queryset):
+        response = HttpResponse(content_type="text/csv")
+        response["Content-Disposition"] = 'attachment; filename="newsletter-subscribers.csv"'
+        writer = csv.writer(response)
+        writer.writerow(["Email", "First Name", "Source", "Signed Up"])
+        for sub in queryset.filter(unsubscribed_at__isnull=True).order_by("created_at"):
+            writer.writerow([
+                sub.email,
+                _csv_safe(sub.first_name),
+                sub.get_source_display(),
+                sub.created_at.date().isoformat(),
+            ])
+        return response
+
+    @admin.action(description="Mark selected as unsubscribed")
+    def mark_unsubscribed(self, request, queryset):
+        count = queryset.filter(unsubscribed_at__isnull=True).update(unsubscribed_at=timezone.now())
+        self.message_user(request, f"{count} subscriber(s) marked unsubscribed.", messages.SUCCESS)
